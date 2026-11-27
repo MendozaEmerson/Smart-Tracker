@@ -222,25 +222,82 @@ Para evitar que dos integrantes modifiquen el mismo archivo al mismo tiempo:
 
 ---
 
-## 🚀 7. Instrucciones para Ejecución Local
+## 🚀 7. Instrucciones para Ejecución Local (Cero Docker)
+
+Este proyecto es una **aplicación móvil nativa en Flutter** que interactúa directamente con los sensores de silicio del teléfono (antena GPS y acelerómetro). **NO requiere ni utiliza Docker**, evitando problemas de virtualización de emuladores, controladores USB y pérdida de rendimiento gráfico.
 
 ### Prerrequisitos
 * Flutter SDK $\ge$ 3.19.0
 * Dart SDK $\ge$ 3.3.0
 * Android Studio o VS Code con extensiones oficiales de Flutter
+* Dispositivo móvil Android físico con depuración USB activada (recomendado para Claudia) o Emulador de Android.
 
-### Pasos de Instalación
+### Pasos de Instalación Rápida
 ```bash
-# 1. Clonar el repositorio
-git clone <URL_DEL_REPOSITORIO>
-cd smart_tracker_care
+# 1. Clonar el repositorio oficial
+git clone https://github.com/MendozaEmerson/Smart-Tracker.git
+cd Smart-Tracker/smart_tracker_care
 
-# 2. Obtener dependencias de Flutter
+# 2. Obtener todas las dependencias declaradas
 flutter pub get
 
-# 3. Ejecutar pruebas unitarias de contratos
+# 3. Cambiarse a la rama asignada antes de programar
+# Claudia: git checkout feature/modulo-1-sensor-iot
+# Emerson: git checkout feature/modulo-2-cloud-comms
+# Marco:   git checkout feature/modulo-3-presentation-ui
+
+# 4. Ejecutar pruebas unitarias de contratos
 flutter test
 
-# 4. Iniciar la aplicación en modo desarrollo
+# 5. Iniciar la aplicación en el móvil o emulador
 flutter run
 ```
+
+---
+
+## 🏗️ 8. Paradigma Arquitectónico y Manejo de Estados (Event-Driven Reactive con BLoC)
+
+El proyecto adopta una **Arquitectura Reactiva Guiada por Eventos (Event-Driven)** basada en el patrón **BLoC (Business Logic Component)** y el mediador central del **SSD**:
+
+1. **Flujo Unidireccional de Datos (UDF):**
+   * Los sensores y las acciones del usuario emiten **Eventos** inmutables.
+   * El `AppOrchestrator` procesa los eventos y los transforma en **Estados** tipados.
+   * La interfaz de usuario (`presentation/`) se suscribe a los estados mediante `StreamBuilder` reactivos, asegurando que la pantalla nunca se congele y corra siempre a 60 FPS fluidos.
+2. **Aislamiento de Hilos (Asincronía Total):**
+   * El procesamiento matemático de la acelerometría y el cliente MQTT corren de forma totalmente desacoplada del hilo principal de renderizado (`UI Thread`), garantizando que si la red se degrada, la interfaz siga respondiendo instantáneamente a los toques del usuario.
+
+---
+
+## 🛡️ 9. Resiliencia ante Caídas de Red (Estrategia Offline-First)
+
+Para garantizar la seguridad de la persona vulnerable en zonas con señal inestable en Arequipa o interiores de viviendas, el sistema implementa 3 mecanismos de tolerancia a fallos:
+
+1. **Patrón Store & Forward (Cola Local de Alertas de Emergencia):**
+   * Si ocurre una caída o pulsación de pánico en un lugar sin cobertura Wi-Fi ni 4G, el Módulo 2 **NO descarta la alerta**.
+   * La alerta se encola en almacenamiento local con su marca de tiempo exacta y las coordenadas GPS satelitales (el satélite GPS funciona sin internet).
+   * En cuanto el dispositivo recupera señal, la cola se vacía automáticamente despachando la alerta acumulada al broker en la nube.
+2. **Reconexión Silenciosa con Exponential Backoff:**
+   * Si se pierde la conexión con el broker, el Módulo 2 ejecuta reintentos automáticos en segundo plano espaciados exponencialmente ($2s, 4s, 8s, 16s...$), sin recalentar la CPU ni agotar la batería.
+3. **Interfaz No Bloqueante (Graceful Degradation):**
+   * La app nunca muestra diálogos de error que bloqueen la pantalla.
+   * Si la red se cae, el Módulo 3 mantiene en pantalla el mapa con la **última posición conocida** en caché y enciende un chip sutil en la barra superior:
+     * 🟢 **Online** (Conectado al Broker Cloud)
+     * 🟡 **Reconectando...** (Buscando enlace en segundo plano)
+     * 🔴 **Modo Offline Activo** (Operando con sensores locales)
+
+---
+
+## ☁️ 10. Infraestructura Cloud Gratuita (Broker MQTT en la Nube)
+
+El proyecto utiliza un servicio de broker en la nube **100% gratuito, público y sin costo de servidor**:
+
+* **Proveedor:** HiveMQ Public Broker
+* **Host:** `broker.hivemq.com`
+* **Puerto TCP:** `1883` (Sin autenticación requerida)
+* **Namespace Aislado de Tópicos:**
+  * `unsa/mendoza/smartcare/v1/telemetry`
+  * `unsa/mendoza/smartcare/v1/alerts`
+  * `unsa/mendoza/smartcare/v1/commands`
+* **Auditoría en Vivo para la Sustentación:**  
+  Durante la exposición ante el docente, el equipo puede abrir la consola web pública [HiveMQ Web Client](http://www.hivemq.com/demos/websocket-client/) en la laptop, suscribirse a `unsa/mendoza/smartcare/v1/#` y mostrar en pantalla gigante cómo los paquetes JSON emitidos por el teléfono móvil llegan al instante a la nube en tiempo real.
+
