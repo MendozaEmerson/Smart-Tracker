@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CommandPayloadContract",
+  "description": "Contrato inmutable de comandos enviados desde el Módulo 3 (UI) hacia el Módulo 1 (Sensores IoT) a través del Orquestador y Broker Cloud",
+  "type": "object",
+  "required": [
+    "command_id",
+    "target_device_id",
+    "command_type",
+    "timestamp",
+    "issuer"
+  ],
+  "properties": {
+    "command_id": {
+      "type": "string",
+      "format": "uuid",
+      "example": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    },
+    "target_device_id": {
+      "type": "string",
+      "example": "dev-unsa-001"
+    },
+    "command_type": {
+      "type": "string",
+      "enum": [
+        "REQUEST_LOCATION_NOW",
+        "START_LIVE_STREAM",
+        "STOP_LIVE_STREAM",
+        "TRIGGER_AUDIBLE_BUZZER",
+        "SET_GEOFENCE"
+      ],
+      "example": "REQUEST_LOCATION_NOW"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "example": "2026-11-27T18:45:10Z"
+    },
+    "issuer": {
+      "type": "string",
+      "description": "Identificador del familiar o tutor que emite el comando",
+      "example": "guardian-emerson-01"
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Parámetros opcionales según el tipo de comando (ej. radio de geocerca)",
+      "properties": {
+        "geofence_center_lat": { "type": "number" },
+        "geofence_center_lng": { "type": "number" },
+        "geofence_radius_meters": { "type": "number", "minimum": 50.0 },
+        "buzzer_duration_seconds": { "type": "integer", "minimum": 1, "maximum": 60 }
+      }
+    }
+  }
+}

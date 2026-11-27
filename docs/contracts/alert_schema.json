@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AlertPayloadContract",
+  "description": "Contrato inmutable de alertas prioritarias para eventos críticos (caída, pánico SOS, salida de geocerca)",
+  "type": "object",
+  "required": [
+    "alert_id",
+    "device_id",
+    "alert_type",
+    "severity",
+    "timestamp",
+    "location",
+    "metadata"
+  ],
+  "properties": {
+    "alert_id": {
+      "type": "string",
+      "format": "uuid",
+      "example": "550e8400-e29b-41d4-a716-446655440000"
+    },
+    "device_id": {
+      "type": "string",
+      "example": "dev-unsa-001"
+    },
+    "alert_type": {
+      "type": "string",
+      "enum": [
+        "FALL_IMPACT",
+        "PANIC_SOS_BUTTON",
+        "GEOFENCE_BREACH",
+        "BATTERY_CRITICAL",
+        "DEVICE_OFFLINE"
+      ],
+      "example": "FALL_IMPACT"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["INFO", "WARNING", "CRITICAL"],
+      "example": "CRITICAL"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "example": "2026-11-27T18:45:02Z"
+    },
+    "location": {
+      "type": "object",
+      "required": ["latitude", "longitude"],
+      "properties": {
+        "latitude": { "type": "number", "example": -16.409047 },
+        "longitude": { "type": "number", "example": -71.537451 }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "impact_g": { "type": "number", "example": 3.85 },
+        "inactivity_duration_sec": { "type": "integer", "example": 12 },
+        "description": { "type": "string", "example": "Impacto súbito de 3.85g seguido de inmovilidad prolongada" }
+      }
+    }
+  }
+}

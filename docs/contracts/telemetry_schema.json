@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TelemetryPayloadContract",
+  "description": "Contrato inmutable de telemetría emitido por el Módulo 1 (Sensores IoT) y transmitido por el Módulo 2 (Cloud)",
+  "type": "object",
+  "required": [
+    "device_id",
+    "timestamp",
+    "coordinates",
+    "motion",
+    "battery_level",
+    "status"
+  ],
+  "properties": {
+    "device_id": {
+      "type": "string",
+      "description": "Identificador único UUID del dispositivo o nodo IoT",
+      "example": "dev-unsa-001"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Marca temporal en formato ISO 8601 UTC",
+      "example": "2026-11-27T18:45:00Z"
+    },
+    "coordinates": {
+      "type": "object",
+      "required": ["latitude", "longitude", "accuracy", "altitude"],
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90.0,
+          "maximum": 90.0,
+          "example": -16.409047
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180.0,
+          "maximum": 180.0,
+          "example": -71.537451
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0.0,
+          "description": "Margen de error en metros",
+          "example": 3.5
+        },
+        "altitude": {
+          "type": "number",
+          "description": "Altitud en metros sobre el nivel del mar",
+          "example": 2325.0
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.0,
+          "description": "Velocidad en m/s",
+          "example": 1.2
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "required": ["magnitude_g", "is_static", "fall_detected"],
+      "properties": {
+        "magnitude_g": {
+          "type": "number",
+          "description": "Magnitud total del vector de aceleración sqrt(X^2 + Y^2 + Z^2) en unidades de gravedad (g)",
+          "example": 0.98
+        },
+        "is_static": {
+          "type": "boolean",
+          "description": "Indica si el usuario permanece inmóvil",
+          "example": false
+        },
+        "fall_detected": {
+          "type": "boolean",
+          "description": "Bandera de confirmación de impacto y caída súbita",
+          "example": false
+        }
+      }
+    },
+    "battery_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Porcentaje de batería del nodo sensor",
+      "example": 84
+    },
+    "status": {
+      "type": "string",
+      "enum": ["NORMAL", "WARNING", "EMERGENCY_FALL", "EMERGENCY_SOS", "OUT_OF_GEOFENCE"],
+      "example": "NORMAL"
+    }
+  }
+}
